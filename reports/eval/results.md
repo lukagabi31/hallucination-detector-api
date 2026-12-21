@@ -5,7 +5,7 @@
 | detector | threshold | sentences | precision | recall | F1 | accuracy | 3-way acc. | ms / case |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | heuristic | 0.45 | 42 | 0.95 | 0.95 | 0.95 | 0.95 | 0.91 | 1.4 |
-| overlap | 0.80 | 42 | 0.74 | 0.85 | 0.79 | 0.79 | 0.52 | 0.7 |
+| overlap | 0.80 | 42 | 0.74 | 0.85 | 0.79 | 0.79 | 0.52 | 1.0 |
 
 Correct hallucinated/supported decisions by sentence type:
 
@@ -54,7 +54,7 @@ Correct hallucinated/supported decisions by sentence type:
 
 | detector | threshold | sentences | precision | recall | F1 | accuracy | 3-way acc. | ms / case |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| heuristic | 0.45 | 47 | 0.94 | 0.77 | 0.85 | 0.87 | 0.79 | 1.0 |
+| heuristic | 0.45 | 47 | 0.94 | 0.77 | 0.85 | 0.87 | 0.79 | 1.2 |
 | overlap | 0.80 | 47 | 0.73 | 0.73 | 0.73 | 0.74 | 0.51 | 0.7 |
 
 Correct hallucinated/supported decisions by sentence type:

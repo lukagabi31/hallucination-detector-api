@@ -56,9 +56,9 @@ flagged. It runs in about 1 ms per answer with no model and no network.
 A cross-encoder natural-language-inference model (`cross-encoder/nli-deberta-v3-xsmall` by default) scores the
 three best passages against each claim as entailment, neutral or contradiction. Entailment ≥ 0.5 is
 supported, contradiction ≥ 0.5 is contradicted, anything else is unsupported. The 0.5 threshold was fixed in
-advance, not tuned. NLI understands paraphrase, which is the heuristic's weak spot, but it costs a model
-download and much more compute. It is run for real in the `nli` CI job (this development environment could not
-download the model).
+advance, not tuned (the dev sweep later showed the same F1 for every threshold from 0.30 to 0.80). NLI
+understands who a fact is about, which is the heuristic's weak spot, but it costs a model download and much more
+compute. It is run for real in the `nli` CI job (this development environment could not download the model).
 
 ### `llm`
 
@@ -115,6 +115,21 @@ these numbers are **no longer a clean held-out measurement**; the frozen row abo
 | test | heuristic | 0.94 | 0.77 | 0.85 | 0.79 |
 | test | overlap | 0.73 | 0.73 | 0.73 | 0.51 |
 
+### NLI detector
+
+Run once on each set in CI, with the threshold fixed in advance ([reports/nli/results.md](../reports/nli/results.md)).
+Latency is measured after a warm-up call, on a GitHub Actions CPU runner.
+
+| Set | Detector | Precision | Recall | F1 | 3-way accuracy | Time per answer |
+|---|---|---:|---:|---:|---:|---:|
+| dev | nli | 0.95 | 0.90 | 0.92 | 0.86 | ~1.0 s |
+| test | nli | 0.86 | 0.82 | 0.84 | 0.79 | ~1.1 s |
+
+On the test set the NLI model catches four of the five subject or scope swaps the heuristic misses, but it
+rejects supported paraphrases with times ("It opens at 10 am." vs "from 10:00", entailment 0.03), lets an
+invented codec and an invented phone-cancellation option through, and labels a correct Georgian paraphrase as a
+contradiction. Its Georgian score is 7/10 against the heuristic's 9/10: the default model was trained on English.
+
 The pinned confusion matrix for the heuristic on test (TP 17, FP 1, FN 5, TN 24) is asserted in
 `tests/test_evaluation.py`, and CI fails if its test F1 drops below 0.80.
 
@@ -132,8 +147,9 @@ The remaining heuristic mistakes on the test set show its limits clearly:
 | "You can call support Monday to Friday, 9 am to 5 pm." | supported | "weekdays" paraphrased as weekday names, which look like unknown names |
 
 All of these are about **who or what a fact attaches to**, which word overlap cannot see. On dev the swap of
-"take in" and "release" in the photosynthesis case fails the same way. This is the job of the NLI or LLM
-detector, and it is why the API lets the caller choose.
+"take in" and "release" in the photosynthesis case fails the same way. The NLI detector gets four of the five
+test swaps right, so the two methods are complementary: the heuristic as a cheap first pass on every answer, and
+NLI or the LLM judge on the sentences it passes. That cascade is the next thing to build and measure.
 
 Other known limits:
 

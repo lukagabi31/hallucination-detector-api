@@ -9,7 +9,7 @@
       "f1": 0.95,
       "accuracy": 0.952,
       "three_way_accuracy": 0.905,
-      "latency_ms_per_case": 1.35
+      "latency_ms_per_case": 1.37
     },
     {
       "detector": "overlap",
@@ -20,7 +20,7 @@
       "f1": 0.791,
       "accuracy": 0.786,
       "three_way_accuracy": 0.524,
-      "latency_ms_per_case": 0.74
+      "latency_ms_per_case": 1.04
     }
   ],
   "test": [
@@ -33,7 +33,7 @@
       "f1": 0.85,
       "accuracy": 0.872,
       "three_way_accuracy": 0.787,
-      "latency_ms_per_case": 0.99
+      "latency_ms_per_case": 1.18
     },
     {
       "detector": "overlap",
@@ -44,7 +44,7 @@
       "f1": 0.727,
       "accuracy": 0.745,
       "three_way_accuracy": 0.511,
-      "latency_ms_per_case": 0.67
+      "latency_ms_per_case": 0.73
     }
   ]
 }

@@ -160,20 +160,30 @@ Measured on 89 hand-labelled sentences (15 cases: hospitality, e-commerce, histo
 specs, news, travel, legal; 12 in English, 3 in Georgian). Thresholds were chosen on the dev set only.
 Positive class = hallucinated (unsupported or contradicted).
 
-| Held-out test set (47 sentences) | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| **heuristic**, first frozen run | 0.89 | 0.73 | **0.80** |
-| overlap baseline, first frozen run | 0.70 | 0.73 | 0.71 |
-| heuristic after two bug fixes* | 0.94 | 0.77 | 0.85 |
+| Held-out test set (47 sentences) | Precision | Recall | F1 | Time per answer |
+|---|---:|---:|---:|---:|
+| **heuristic**, first frozen run | 0.89 | 0.73 | **0.80** | ~1 ms |
+| overlap baseline, first frozen run | 0.70 | 0.73 | 0.71 | ~1 ms |
+| **nli** (`nli-deberta-v3-xsmall`, CPU, threshold fixed in advance) | 0.86 | 0.82 | **0.84** | ~1 s |
+| heuristic after two bug fixes* | 0.94 | 0.77 | 0.85 | ~1 ms |
 
 \* The first test run exposed two bugs ("one of" read as the number 1; "aptX" not treated as a name). They are
 fixed, but since I had seen the test mistakes, the 0.85 is no longer a clean held-out number. The frozen 0.80 is
-the honest estimate. Per-type and per-language breakdowns: [reports/eval/results.md](reports/eval/results.md).
+the honest estimate. The NLI detector was run on the test set once, in CI, and never tuned.
 
-What the heuristic still misses is the interesting part: claims whose words all appear in the source but attach
-to the wrong thing ("30 hours with noise cancelling on" when 30 hours is the *off* figure; "only the buyer" when
-the source says *either party*). That is what the `nli` and `llm` detectors are for. The NLI detector is
-measured in CI on every push (job `nli`, artifact `eval-nli`).
+**The two detectors fail on different sentences**, which is the most useful result:
+
+| Sentence type (test set) | heuristic | nli |
+|---|---:|---:|
+| swapped subject or scope ("only the buyer" vs "either party") | 1/5 | 4/5 |
+| paraphrase that is supported ("opens at 10 am" vs "from 10:00") | 14/15 | 12/15 |
+| invented names and fabricated details | 7/7 | 5/7 |
+| Georgian sentences | 9/10 | 7/10 |
+
+The heuristic is precise, cheap and good with numbers, times and names; the NLI model understands who a fact is
+about but is about 1,000 times slower and was trained on English. A cascade (heuristic on every answer, NLI or the
+LLM judge on the sentences the heuristic passes) is the natural next step. Breakdowns and every mistake:
+[reports/eval/results.md](reports/eval/results.md), [reports/nli/results.md](reports/nli/results.md).
 
 This is a small set written by one person. It shows the relative strength of each method and guards against
 regressions; it is not a benchmark claim.
@@ -186,7 +196,9 @@ regressions; it is not a benchmark claim.
 - **Evaluation gate**: CI fails if the heuristic detector's F1 on the held-out set drops below 0.80.
 - **Docker smoke test**: CI builds the image, waits for `/health`, checks that a request without the key gets
   `401` and that a real request finds the contradictions in `examples/request.json`.
-- **NLI job**: installs CPU PyTorch, downloads the model and runs the NLI detector on both sets.
+- **NLI job**: installs CPU PyTorch, downloads the model and measures the NLI detector on both sets on every push.
+- **LLM judge**: covered by tests with a fake transport for all four providers; not yet measured, because no API key
+  was used during development (`halludetect eval data/test.yaml --detectors llm` with `HALLU_LLM` set does it).
 
 ## Project layout
 
@@ -201,7 +213,8 @@ src/halludetect/
   static/index.html   demo page
 data/                 dev.yaml, test.yaml (labelled)
 docs/methodology.md   how it works, how it was measured, where it fails
-reports/eval/         evaluation results
+reports/eval/         offline evaluation results (plus the frozen first test run)
+reports/nli/          NLI results from CI
 ```
 
 ## Related projects
