@@ -1,0 +1,50 @@
+{
+  "dev": [
+    {
+      "detector": "heuristic",
+      "threshold": 0.45,
+      "sentences": 42,
+      "precision": 0.95,
+      "recall": 0.95,
+      "f1": 0.95,
+      "accuracy": 0.952,
+      "three_way_accuracy": 0.905,
+      "latency_ms_per_case": 1.35
+    },
+    {
+      "detector": "overlap",
+      "threshold": 0.8,
+      "sentences": 42,
+      "precision": 0.739,
+      "recall": 0.85,
+      "f1": 0.791,
+      "accuracy": 0.786,
+      "three_way_accuracy": 0.524,
+      "latency_ms_per_case": 0.74
+    }
+  ],
+  "test": [
+    {
+      "detector": "heuristic",
+      "threshold": 0.45,
+      "sentences": 47,
+      "precision": 0.944,
+      "recall": 0.773,
+      "f1": 0.85,
+      "accuracy": 0.872,
+      "three_way_accuracy": 0.787,
+      "latency_ms_per_case": 0.99
+    },
+    {
+      "detector": "overlap",
+      "threshold": 0.8,
+      "sentences": 47,
+      "precision": 0.727,
+      "recall": 0.727,
+      "f1": 0.727,
+      "accuracy": 0.745,
+      "three_way_accuracy": 0.511,
+      "latency_ms_per_case": 0.67
+    }
+  ]
+}

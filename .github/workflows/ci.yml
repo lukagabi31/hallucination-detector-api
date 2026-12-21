@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+
+  eval:
+    # Measures the offline detectors on the labelled sets. The gate fails the build if the heuristic
+    # detector's F1 on the held-out set drops below its documented level.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: halludetect eval data/dev.yaml data/test.yaml --detectors heuristic overlap --out reports/ci --min-f1 0.80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-offline
+          path: reports/ci
+
+  docker:
+    # Builds the image, starts it and checks the real HTTP API end to end.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t hallucination-detector-api .
+      - run: docker run -d --name api -p 8000:8000 -e HALLU_API_KEY=ci-key hallucination-detector-api
+      - name: Wait for the health check
+        run: |
+          for i in $(seq 1 30); do
+            curl -fs localhost:8000/health && exit 0
+            sleep 1
+          done
+          docker logs api; exit 1
+      - name: Smoke test
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/v1/detect \
+            -H 'Content-Type: application/json' -d @examples/request.json)
+          test "$code" = 401
+          curl -fs -X POST localhost:8000/v1/detect -H 'Content-Type: application/json' -H 'X-API-Key: ci-key' \
+            -d @examples/request.json | tee response.json
+          python3 -c "import json; d = json.load(open('response.json')); s = d['summary']; \
+            assert s['verdict'] == 'fail' and s['contradicted'] >= 1, s; print(s)"
+
+  nli:
+    # Runs the NLI detector for real (CPU) on both labelled sets. The model comes from Hugging Face.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-nli-deberta-v3-xsmall
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[nli]"
+      - run: halludetect eval data/dev.yaml data/test.yaml --detectors nli heuristic --out reports/nli
+      - run: halludetect eval data/dev.yaml --detectors nli --sweep
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-nli
+          path: reports/nli

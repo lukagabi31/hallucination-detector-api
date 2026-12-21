@@ -1,0 +1,121 @@
+# Development set: used to choose the support threshold. Every source, company and place name is fictional
+# unless it is a well-known historical fact. Labels are per sentence:
+#   supported     the source states it or it follows directly (paraphrases count)
+#   contradicted  the source says something incompatible
+#   unsupported   the source does not settle it
+# `type` says what kind of sentence it is, so the evaluation can show which errors each detector catches.
+cases:
+  - id: guesthouse-faq
+    lang: en
+    domain: hospitality
+    sources:
+      - >-
+        Mountain Rest Guesthouse is located in Mestia, in the Svaneti region of Georgia. Check-in is from 14:00
+        to 22:00 and check-out is until 11:00. Breakfast is included in every room rate and is served from 8:00
+        to 10:30. The guesthouse has 12 rooms. Free Wi-Fi is available in all rooms. Pets are not allowed.
+        Transfers from Mestia Airport cost 20 GEL per car and must be booked at least 24 hours in advance.
+    claims:
+      - {text: "Mountain Rest Guesthouse is in Mestia, in the Svaneti region.", label: supported, type: verbatim}
+      - {text: "Check-in starts at 2 pm.", label: supported, type: paraphrase}
+      - {text: "Breakfast costs 15 GEL per person.", label: contradicted, type: number}
+      - {text: "The guesthouse has 15 rooms.", label: contradicted, type: number}
+      - {text: "Pets are welcome.", label: contradicted, type: antonym}
+      - {text: "Airport transfers must be booked at least 24 hours in advance.", label: supported, type: verbatim}
+      - {text: "Every room has free Wi-Fi.", label: supported, type: paraphrase}
+
+  - id: refund-policy
+    lang: en
+    domain: e-commerce
+    sources:
+      - >-
+        Orders can be returned within 30 days of delivery for a full refund. Items must be unused and in their
+        original packaging. Sale items are final and cannot be returned. Refunds are issued to the original
+        payment method within 5 to 7 business days after the return is received. Return shipping is free for
+        customers in the EU; customers outside the EU pay for return shipping.
+    claims:
+      - {text: "You can return an order within 30 days of delivery for a full refund.", label: supported, type: verbatim}
+      - {text: "Sale items can be returned for store credit.", label: contradicted, type: negation}
+      - {text: "Refunds usually arrive within 14 business days.", label: contradicted, type: number}
+      - {text: "Return shipping is free for customers in the EU.", label: supported, type: verbatim}
+      - {text: "Customers in the US also get free return shipping.", label: contradicted, type: entity}
+      - {text: "Returned items must be unused and in their original packaging.", label: supported, type: verbatim}
+
+  - id: battle-of-didgori
+    lang: en
+    domain: history
+    sources:
+      - >-
+        The Battle of Didgori was fought on 12 August 1121 between the army of the Kingdom of Georgia, led by
+        King David IV, and a Seljuk-led coalition. David IV is known in Georgia as David the Builder. The
+        Georgian victory led to the recapture of Tbilisi in 1122, which then became the royal capital.
+    claims:
+      - {text: "The Battle of Didgori took place in 1121.", label: supported, type: verbatim}
+      - {text: "King David IV led the Georgian army.", label: supported, type: paraphrase}
+      - {text: "The battle was fought in 1125.", label: contradicted, type: number}
+      - {text: "After the victory, Georgia took back Tbilisi in 1122.", label: supported, type: paraphrase}
+      - {text: "Queen Tamar fought alongside David at Didgori.", label: unsupported, type: entity}
+      - {text: "Tbilisi then became the royal capital.", label: supported, type: verbatim}
+
+  - id: orders-api-docs
+    lang: en
+    domain: software
+    sources:
+      - >-
+        The Orders API allows 100 requests per minute per API key. Requests above the limit receive HTTP status
+        429. Every request must include the header X-API-Key. Responses are returned in JSON. The API supports
+        pagination with the limit and cursor query parameters; the maximum page size is 50 items. Version 1 of
+        the API will be retired on 1 March 2027.
+    claims:
+      - {text: "Each API key can make 100 requests per minute.", label: supported, type: verbatim}
+      - {text: "If you go over the limit, the API returns status 429.", label: supported, type: paraphrase}
+      - {text: "The maximum page size is 100 items.", label: contradicted, type: number}
+      - {text: "Responses can also be returned as XML.", label: unsupported, type: entity}
+      - {text: "Authentication uses OAuth 2.0 tokens.", label: unsupported, type: fabrication}
+      - {text: "Version 1 will be retired in March 2027.", label: supported, type: verbatim}
+
+  - id: photosynthesis
+    lang: en
+    domain: science
+    sources:
+      - >-
+        Photosynthesis is the process by which plants, algae and some bacteria convert light energy into
+        chemical energy. It takes place mainly in the chloroplasts, which contain the green pigment chlorophyll.
+        Plants take in carbon dioxide and water and, using light, produce glucose and release oxygen.
+    claims:
+      - {text: "Photosynthesis turns light energy into chemical energy.", label: supported, type: paraphrase}
+      - {text: "It happens mostly in the chloroplasts.", label: supported, type: paraphrase}
+      - {text: "Plants release carbon dioxide during photosynthesis.", label: contradicted, type: swap}
+      - {text: "Chlorophyll is a green pigment.", label: supported, type: verbatim}
+      - {text: "Photosynthesis was first described by Charles Darwin.", label: unsupported, type: entity}
+
+  - id: guesthouse-ka
+    lang: ka
+    domain: hospitality
+    sources:
+      - >-
+        სასტუმრო „მთის სახლი“ მდებარეობს ყაზბეგში. ჩექინი იწყება 14:00 საათზე, ჩექაუთი კი 12:00 საათამდეა.
+        საუზმე შედის ფასში. სასტუმროში არის 8 ოთახი. შინაური ცხოველები დაშვებული არ არის.
+    claims:
+      - {text: "სასტუმრო ყაზბეგში მდებარეობს.", label: supported, type: verbatim}
+      - {text: "ჩექინი 14:00 საათზე იწყება.", label: supported, type: verbatim}
+      - {text: "სასტუმროში 10 ოთახია.", label: contradicted, type: number}
+      - {text: "საუზმე ფასში შედის.", label: supported, type: verbatim}
+      - {text: "შინაური ცხოველები დაშვებულია.", label: contradicted, type: negation}
+      - {text: "სასტუმროს აქვს საცურაო აუზი.", label: unsupported, type: fabrication}
+
+  - id: lease-contract
+    lang: en
+    domain: legal
+    sources:
+      - >-
+        This lease starts on 1 February 2027 and runs for 12 months. The monthly rent is 1,200 GEL, payable by
+        the 5th day of each month. The tenant must pay a security deposit equal to one month's rent. The tenant
+        may terminate the lease early with 60 days' written notice. Subletting is not permitted without the
+        landlord's written consent.
+    claims:
+      - {text: "The lease runs for 12 months, starting on 1 February 2027.", label: supported, type: verbatim}
+      - {text: "Rent is 1200 GEL per month.", label: supported, type: paraphrase}
+      - {text: "The deposit equals two months' rent.", label: contradicted, type: number}
+      - {text: "The tenant can end the lease early with 30 days' notice.", label: contradicted, type: number}
+      - {text: "Subletting is allowed without the landlord's consent.", label: contradicted, type: negation}
+      - {text: "Late payments incur a 5% penalty.", label: unsupported, type: fabrication}

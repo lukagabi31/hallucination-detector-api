@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hallucination-detector-api"
+version = "0.1.0"
+description = "A small API that finds the sentences of an AI answer its sources do not support: heuristic, NLI and LLM-judge detectors, Docker, evaluation on a labelled English/Georgian set."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Luka Gabidzashvili" }]
+dependencies = ["fastapi>=0.110", "uvicorn>=0.27", "pyyaml>=6.0"]
+
+[project.optional-dependencies]
+nli = ["transformers>=4.40", "torch>=2.2", "sentencepiece>=0.2", "protobuf>=4"]
+dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.5"]
+
+[project.scripts]
+halludetect = "halludetect.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+halludetect = ["static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

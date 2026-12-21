@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallucination Detector</title>
+<style>
+  body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1f2933}
+  h1{font-size:22px;margin-bottom:4px} p.sub{color:#52606d;margin-top:0}
+  label{font-weight:600;display:block;margin:12px 0 4px}
+  textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #cbd2d9;border-radius:6px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  select,input,button{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #cbd2d9}
+  button{background:#0f766e;color:#fff;border:0;cursor:pointer} button:disabled{opacity:.6}
+  #out{margin-top:20px} .answer{line-height:2;padding:12px;border:1px solid #e4e7eb;border-radius:6px}
+  .s{padding:2px 3px;border-radius:4px;cursor:help}
+  .supported{background:#d1fae5}.unsupported{background:#fef3c7}.contradicted{background:#fee2e2}.skipped{color:#7b8794}
+  .summary{margin:10px 0;font-weight:600} table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
+  td,th{border-bottom:1px solid #e4e7eb;padding:6px;text-align:left;vertical-align:top} .err{color:#b91c1c}
+</style>
+</head>
+<body>
+<h1>Hallucination Detector</h1>
+<p class="sub">Paste an AI answer and the source it should be based on. Green is supported, amber is not in the
+source, red contradicts it.</p>
+<label for="answer">AI answer</label>
+<textarea id="answer" rows="5">Check-in starts at 2 pm. The guesthouse has 15 rooms. Breakfast is included. Pets are welcome. The guesthouse is next to Rustaveli Avenue.</textarea>
+<label for="source">Source</label>
+<textarea id="source" rows="6">The guesthouse is in Mestia. Check-in is from 14:00 to 22:00 and check-out is until 11:00. Breakfast is included in every room rate. The guesthouse has 12 rooms. Pets are not allowed.</textarea>
+<div class="row">
+  <label for="detector" style="margin:0">Detector</label>
+  <select id="detector"><option>heuristic</option><option>overlap</option><option>nli</option><option>llm</option></select>
+  <input id="key" placeholder="X-API-Key (if the server needs one)" size="30">
+  <button id="go">Check</button>
+</div>
+<div id="out"></div>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("go").onclick = async () => {
+  const btn = document.getElementById("go"), out = document.getElementById("out");
+  btn.disabled = true; out.innerHTML = "Checking…";
+  const headers = {"Content-Type": "application/json"};
+  const key = document.getElementById("key").value.trim(); if (key) headers["X-API-Key"] = key;
+  try {
+    const r = await fetch("/v1/detect", {method: "POST", headers, body: JSON.stringify({
+      answer: document.getElementById("answer").value,
+      sources: [document.getElementById("source").value],
+      detector: document.getElementById("detector").value})});
+    const d = await r.json();
+    if (!r.ok) { out.innerHTML = `<p class="err">${esc(JSON.stringify(d.detail))}</p>`; return; }
+    const s = d.summary;
+    let html = `<div class="summary">${s.verdict === "pass" ? "No hallucinations found" :
+      `${s.unsupported + s.contradicted} of ${s.checked} sentences are not supported`} · ${d.detector} · ${d.latency_ms} ms</div>`;
+    html += `<div class="answer">` + d.sentences.map(x =>
+      `<span class="s ${x.label}" title="${esc(x.label + (x.reasons.length ? ": " + x.reasons.join("; ") : ""))}">${esc(x.text)}</span>`
+    ).join(" ") + `</div><table><tr><th>Sentence</th><th>Label</th><th>Why</th><th>Evidence</th></tr>`;
+    html += d.sentences.filter(x => x.label !== "skipped").map(x =>
+      `<tr><td>${esc(x.text)}</td><td><span class="s ${x.label}">${x.label}</span></td><td>${esc(x.reasons.join("; "))}</td><td>${esc(x.evidence ? x.evidence.text : "")}</td></tr>`
+    ).join("") + `</table>`;
+    out.innerHTML = html;
+  } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; }
+  finally { btn.disabled = false; }
+};
+</script>
+</body>
+</html>

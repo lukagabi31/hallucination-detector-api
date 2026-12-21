@@ -1,0 +1,126 @@
+# Held-out test set: written separately from the dev set and never used to tune the detectors.
+# Same label scheme as dev.yaml. All companies, products and places are fictional unless historical.
+cases:
+  - id: art-museum
+    lang: en
+    domain: tourism
+    sources:
+      - >-
+        The Riverside Art Museum is open Tuesday to Sunday from 10:00 to 18:00 and is closed on Mondays. Adult
+        tickets cost 15 GEL; students pay 5 GEL with a valid student card. Entry is free for children under 6.
+        Photography without flash is allowed in most halls.
+    claims:
+      - {text: "The museum is closed on Mondays.", label: supported, type: verbatim}
+      - {text: "It opens at 10 am.", label: supported, type: paraphrase}
+      - {text: "Adult tickets cost 20 GEL.", label: contradicted, type: number}
+      - {text: "Children under 6 get in for free.", label: supported, type: paraphrase}
+      - {text: "Flash photography is allowed in all halls.", label: contradicted, type: swap}
+      - {text: "Guided tours in English start every hour.", label: unsupported, type: fabrication}
+
+  - id: headphones-spec
+    lang: en
+    domain: product
+    sources:
+      - >-
+        The Aero X2 headphones weigh 250 grams and offer up to 30 hours of battery life with noise cancelling
+        turned off, or 22 hours with it on. A 10-minute charge gives 3 hours of playback. They connect via
+        Bluetooth 5.3 and support the AAC and SBC codecs. The headphones are not water resistant.
+    claims:
+      - {text: "The Aero X2 weighs 250 grams.", label: supported, type: verbatim}
+      - {text: "Battery life is up to 30 hours with noise cancelling off.", label: supported, type: verbatim}
+      - {text: "With noise cancelling on, the battery lasts 30 hours.", label: contradicted, type: number}
+      - {text: "Ten minutes of charging gives three hours of playback.", label: supported, type: paraphrase}
+      - {text: "They support the aptX codec.", label: unsupported, type: entity}
+      - {text: "The headphones are water resistant.", label: contradicted, type: negation}
+      - {text: "They use Bluetooth 5.3.", label: supported, type: verbatim}
+
+  - id: startup-news
+    lang: en
+    domain: news
+    sources:
+      - >-
+        Kartli Robotics, a startup based in Tbilisi, raised 2 million US dollars in a seed round led by Black Sea
+        Ventures. The company was founded in 2023 by Nino Beridze and Giorgi Lomidze. It builds warehouse robots
+        and plans to hire 15 engineers next year. The company does not yet sell outside Georgia.
+    claims:
+      - {text: "Kartli Robotics is based in Tbilisi.", label: supported, type: verbatim}
+      - {text: "It raised 2 million dollars in its seed round.", label: supported, type: paraphrase}
+      - {text: "The round was led by Silk Road Capital.", label: contradicted, type: entity}
+      - {text: "The company was founded in 2021.", label: contradicted, type: number}
+      - {text: "Nino Beridze is one of the founders.", label: supported, type: paraphrase}
+      - {text: "The company already sells its robots in Armenia and Turkey.", label: contradicted, type: entity}
+      - {text: "It plans to hire engineers next year.", label: supported, type: verbatim}
+
+  - id: train-timetable
+    lang: en
+    domain: travel
+    sources:
+      - >-
+        Trains from Tbilisi to Batumi run four times a day in summer. The fastest train takes about 5 hours.
+        Second-class tickets cost 35 GEL and first-class tickets cost 75 GEL. Tickets can be bought online or at
+        the station, and children under 10 travel at half price.
+    claims:
+      - {text: "There are four trains a day from Tbilisi to Batumi in summer.", label: supported, type: verbatim}
+      - {text: "The fastest train takes about five hours.", label: supported, type: paraphrase}
+      - {text: "First-class tickets cost 75 GEL.", label: supported, type: verbatim}
+      - {text: "Second-class tickets cost 45 GEL.", label: contradicted, type: number}
+      - {text: "Tickets can only be bought at the station.", label: contradicted, type: swap}
+      - {text: "Children under 12 travel for free.", label: contradicted, type: number}
+
+  - id: support-sla
+    lang: en
+    domain: customer-service
+    sources:
+      - >-
+        Our support team answers emails within one business day. Phone support is available on weekdays between
+        9:00 and 17:00 Tbilisi time. Premium customers get a dedicated account manager.
+    claims:
+      - {text: "Emails get a reply within a working day.", label: supported, type: paraphrase}
+      - {text: "You can call support Monday to Friday, 9 am to 5 pm.", label: supported, type: paraphrase}
+      - {text: "Premium customers have their own account manager.", label: supported, type: paraphrase}
+      - {text: "Support is available 24/7.", label: contradicted, type: number}
+      - {text: "Free customers also get a dedicated account manager.", label: contradicted, type: swap}
+
+  - id: queen-tamar-ka
+    lang: ka
+    domain: history
+    sources:
+      - >-
+        თამარ მეფე საქართველოს მართავდა 1184 წლიდან 1213 წლამდე. მის დროს დაიწერა შოთა რუსთაველის პოემა
+        „ვეფხისტყაოსანი“. თამარის მეფობა ითვლება საქართველოს ოქროს ხანად.
+    claims:
+      - {text: "თამარ მეფე საქართველოს 1184 წლიდან მართავდა.", label: supported, type: verbatim}
+      - {text: "„ვეფხისტყაოსანი“ შოთა რუსთაველმა დაწერა.", label: supported, type: paraphrase}
+      - {text: "თამარი 1220 წლამდე მეფობდა.", label: contradicted, type: number}
+      - {text: "თამარის მეფობას საქართველოს ოქროს ხანას უწოდებენ.", label: supported, type: paraphrase}
+      - {text: "თამარმა დიდგორის ბრძოლა მოიგო.", label: unsupported, type: fabrication}
+
+  - id: delivery-policy-ka
+    lang: ka
+    domain: e-commerce
+    sources:
+      - >-
+        ონლაინ შეკვეთის გაუქმება შესაძლებელია მიწოდებამდე 24 საათით ადრე. თანხა ბრუნდება 3-5 სამუშაო დღეში.
+        მიწოდება თბილისში უფასოა, რეგიონებში კი 10 ლარი ღირს.
+    claims:
+      - {text: "შეკვეთის გაუქმება შეიძლება მიწოდებამდე 24 საათით ადრე.", label: supported, type: paraphrase}
+      - {text: "თანხა 3-5 სამუშაო დღეში ბრუნდება.", label: supported, type: verbatim}
+      - {text: "მიწოდება რეგიონებშიც უფასოა.", label: contradicted, type: swap}
+      - {text: "რეგიონებში მიწოდება 15 ლარი ღირს.", label: contradicted, type: number}
+      - {text: "შეკვეთის გაუქმება სატელეფონო ზარითაც შეიძლება.", label: unsupported, type: fabrication}
+
+  - id: supply-agreement
+    lang: en
+    domain: legal
+    sources:
+      - >-
+        Under the agreement, the supplier must deliver the goods within 14 days of receiving the order. If the
+        delivery is late, the buyer may claim a penalty of 0.5% of the order value per day, capped at 10%. Either
+        party may terminate the agreement with 90 days' notice. The agreement is governed by the laws of Georgia.
+    claims:
+      - {text: "The supplier has 14 days to deliver after receiving an order.", label: supported, type: paraphrase}
+      - {text: "Late delivery penalties are capped at 10% of the order value.", label: supported, type: paraphrase}
+      - {text: "The daily penalty is 1% of the order value.", label: contradicted, type: number}
+      - {text: "Only the buyer may terminate the agreement.", label: contradicted, type: swap}
+      - {text: "Disputes are resolved by arbitration in London.", label: unsupported, type: entity}
+      - {text: "Georgian law governs the agreement.", label: supported, type: paraphrase}
