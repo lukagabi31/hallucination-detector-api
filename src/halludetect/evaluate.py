@@ -104,6 +104,8 @@ class Metrics:
 
 def predict(detector: Detector, cases: list[Case], threshold: float | None = None) -> tuple[list[Prediction], float]:
     preds, elapsed = [], 0.0
+    if cases:  # warm-up, so one-time model loading is not counted as latency
+        detect(detector, cases[0].sources, claims=[c.text for c in cases[0].claims[:1]], threshold=threshold)
     for case in cases:
         t0 = time.perf_counter()
         report = detect(detector, case.sources, claims=[c.text for c in case.claims], threshold=threshold)

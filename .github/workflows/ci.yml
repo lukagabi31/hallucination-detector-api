@@ -78,6 +78,7 @@ jobs:
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e ".[nli]"
       - run: halludetect eval data/dev.yaml data/test.yaml --detectors nli heuristic --out reports/nli
+      - run: cat reports/nli/results.md
       - run: halludetect eval data/dev.yaml --detectors nli --sweep
       - uses: actions/upload-artifact@v4
         with:
